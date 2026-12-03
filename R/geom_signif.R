@@ -108,8 +108,14 @@ stat_signif <- function(mapping = NULL,
                         ...) {
   if (manual) {
     if (!is.null(data) && !is.null(mapping)) {
-      if (!"x" %in% names(data)) mapping$x <- 1
-      if (!"y" %in% names(data)) mapping$y <- 1
+      if (isTRUE(orientation == "y")) {
+        mapping <- manual_bracket_mapping(mapping, xmin, y_position, orientation)
+        if (!"x" %in% names(data) && is.null(mapping$x)) mapping$x <- 1
+        if (!"y" %in% names(data) && is.null(mapping$y)) mapping$y <- 1
+      } else {
+        if (!"x" %in% names(data)) mapping$x <- 1
+        if (!"y" %in% names(data)) mapping$y <- 1
+      }
     } else {
       stop("If manual mode is selected you need to provide the data and mapping parameters")
     }
@@ -141,6 +147,31 @@ stat_signif <- function(mapping = NULL,
       ...
     )
   )
+}
+
+
+manual_bracket_mapping <- function(mapping, xmin, y_position, orientation) {
+  comparison_axis <- "x"
+  position_axis <- "y"
+  lower_endpoint <- "xmin"
+  if (isTRUE(orientation == "y")) {
+    # Map endpoints to the comparison axis before ggplot2 transforms the scales.
+    if (is.null(mapping$ymin)) mapping$ymin <- mapping$xmin
+    if (is.null(mapping$ymax)) mapping$ymax <- mapping$xmax
+    mapping$xmin <- NULL
+    mapping$xmax <- NULL
+    comparison_axis <- "y"
+    position_axis <- "x"
+    lower_endpoint <- "ymin"
+  }
+
+  if (!comparison_axis %in% names(mapping)) {
+    mapping[[comparison_axis]] <- if (lower_endpoint %in% names(mapping)) mapping[[lower_endpoint]] else xmin
+  }
+  if (!position_axis %in% names(mapping)) {
+    mapping[[position_axis]] <- if ("y_position" %in% names(mapping)) mapping$y_position else y_position
+  }
+  mapping
 }
 
 
@@ -285,25 +316,10 @@ geom_signif <- function(mapping = NULL,
         stop("Manual mode only works if with 'annotations' is provided in mapping")
       }
 
-      if (!is.null(data) && !is.null(mapping)) {
-        if (!"x" %in% names(mapping)) {
-          if ("xmin" %in% names(mapping)) {
-            mapping$x <- mapping$xmin
-          } else {
-            mapping$x <- xmin
-          }
-        }
-
-        if (!"y" %in% names(mapping)) {
-          if ("y_position" %in% names(mapping)) {
-            mapping$y <- mapping$y_position
-          } else {
-            mapping$y <- y_position
-          }
-        }
-      } else {
+      if (is.null(data) || is.null(mapping)) {
         stop("If manual mode is selected you need to provide the data and mapping parameters")
       }
+      mapping <- manual_bracket_mapping(mapping, xmin, y_position, orientation)
     }
 
     params <- c(
