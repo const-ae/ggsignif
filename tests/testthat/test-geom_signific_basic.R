@@ -250,3 +250,42 @@ test_that("test method which return text work", {
     facet_wrap(~ as.factor(year), scale = "free")
   expect_equal(1, 1)
 })
+
+test_that("manual bracket endpoints use the comparison axis", {
+  points <- data.frame(x = 1:4, y = c(1, 1, 1, 5))
+  brackets <- data.frame(
+    start = c(1, 3), end = c(3, 4), height = c(2, 6),
+    label = c("NS", "***"), stringsAsFactors = FALSE
+  )
+  endpoints <- aes(xmin = start, xmax = end, y_position = height, annotations = label)
+  oriented <- aes(x = height, y = start, ymin = start, ymax = end, y_position = height, annotations = label)
+
+  for (layer in list(geom_signif, stat_signif)) {
+    significance_layer <- function(mapping, orientation) {
+      suppressWarnings(layer(mapping, brackets, manual = TRUE, orientation = orientation))
+    }
+
+    horizontal <- ggplot(points, aes(x, y)) + geom_point() + significance_layer(endpoints, "x")
+    horizontal <- layer_data(horizontal, 2)
+    expect_identical(nrow(horizontal), 6L)
+    expect_equal(sort(horizontal$y[horizontal$y == horizontal$yend]), brackets$height, tolerance = 1e-8)
+
+    vertical <- ggplot(points, aes(y, x)) + geom_point()
+    mapped <- vertical + significance_layer(endpoints, "y")
+    legacy <- vertical + significance_layer(oriented, "y")
+    for (axis in c("linear", "log x", "log y")) {
+      scale <- switch(axis, linear = NULL, "log x" = scale_x_log10(), "log y" = scale_y_log10())
+      segments <- layer_data(mapped + scale, 2)
+      expect_identical(nrow(segments), 6L)
+
+      columns <- c("x", "xend", "y", "yend", "annotation")
+      expect_equal(segments[columns], layer_data(legacy + scale, 2)[columns], tolerance = 1e-8)
+
+      bars <- segments[segments$x == segments$xend, ]
+      bars <- bars[match(brackets$label, bars$annotation), ]
+      expected <- if (axis == "log y") log10 else identity
+      expect_equal(bars$y, expected(brackets$start), tolerance = 1e-8)
+      expect_equal(bars$yend, expected(brackets$end), tolerance = 1e-8)
+    }
+  }
+})

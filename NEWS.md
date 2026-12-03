@@ -1,6 +1,7 @@
 # Version 0.6.4.9000
 
 - Updates docs and tests for `{ggplot2}` release (`3.4.0`).
+- Manual vertical brackets now map `xmin` and `xmax` along the comparison axis (#115).
 
 # Version 0.6.4
 
