@@ -132,19 +132,29 @@ For example: \code{c("***"=0.001, "**"=0.01, "*"=0.05)}.
 Alternatively, one can provide a function that takes a numeric argument
 (the p-value) and returns a string.}
 
-\item{y_position}{numeric vector with the y positions of the brackets}
+\item{y_position}{numeric vector of starting positions for the bracket
+segments connecting the groups. Positions use the y scale when groups
+are on x, and the x scale when groups are on y. Supply positions in
+transformed scale units when that scale uses a transformation.
+With \code{comparisons}, \code{margin_top} and \code{step_increase} add offsets to
+these positions. Set both offsets to 0 to place a bracket directly at
+\code{y_position}. With explicit \code{xmin} and \code{xmax}, the connecting segment
+uses \code{y_position} directly.}
 
 \item{xmin, xmax}{numeric vector with the positions of the left and right
 sides of the brackets, respectively}
 
-\item{margin_top}{numeric vector how much higher that the maximum value that
-bars start as fraction of total height}
+\item{margin_top}{numeric vector of offsets for \code{comparisons}, as fractions
+of the panel's trained position scale range before expansion. This is the
+same scale used by \code{y_position}. The offset is added to \code{y_position} if
+supplied, or to the upper end of the scale range otherwise.}
 
-\item{step_increase}{numeric vector with the increase in fraction of total
-height for every additional comparison to minimize overlap.}
+\item{step_increase}{numeric vector of additional offsets for each preceding
+comparison, as fractions of the same scale range.}
 
-\item{tip_length}{numeric vector with the fraction of total height that the
-bar goes down to indicate the precise column}
+\item{tip_length}{numeric vector of tip lengths as fractions of the same
+scale range. For example, when the range runs from 4 to 9,
+\code{tip_length = 0.1} extends each tip 0.5 scale units toward smaller values.}
 
 \item{size}{change the width of the lines of the bracket}
 
