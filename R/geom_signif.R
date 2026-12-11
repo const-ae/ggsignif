@@ -18,20 +18,30 @@
 #'   (the p-value) and returns a string.
 #' @param xmin,xmax numeric vector with the positions of the left and right
 #'   sides of the brackets, respectively
-#' @param y_position numeric vector with the y positions of the brackets
+#' @param y_position numeric vector of starting positions for the bracket
+#'   segments connecting the groups. Positions use the y scale when groups
+#'   are on x, and the x scale when groups are on y. Supply positions in
+#'   transformed scale units when that scale uses a transformation.
+#'   With `comparisons`, `margin_top` and `step_increase` add offsets to
+#'   these positions. Set both offsets to 0 to place a bracket directly at
+#'   `y_position`. With explicit `xmin` and `xmax`, the connecting segment
+#'   uses `y_position` directly.
 #' @param size change the width of the lines of the bracket
 #' @param textsize change the size of the text
 #' @param family change the font used for the text
 #' @param vjust move the text up or down relative to the bracket
-#' @param margin_top numeric vector how much higher that the maximum value that
-#'   bars start as fraction of total height
-#' @param step_increase numeric vector with the increase in fraction of total
-#'   height for every additional comparison to minimize overlap.
+#' @param margin_top numeric vector of offsets for `comparisons`, as fractions
+#'   of the panel's trained position scale range before expansion. This is the
+#'   same scale used by `y_position`. The offset is added to `y_position` if
+#'   supplied, or to the upper end of the scale range otherwise.
+#' @param step_increase numeric vector of additional offsets for each preceding
+#'   comparison, as fractions of the same scale range.
 #' @param extend_line Numeric that allows to shorten (negative values) or extend
 #'   (positive value) the horizontal line between groups for each comparison;
 #'   defaults to 0.
-#' @param tip_length numeric vector with the fraction of total height that the
-#'   bar goes down to indicate the precise column
+#' @param tip_length numeric vector of tip lengths as fractions of the same
+#'   scale range. For example, when the range runs from 4 to 9,
+#'   `tip_length = 0.1` extends each tip 0.5 scale units toward smaller values.
 #' @param parse If `TRUE`, the labels will be parsed into expressions and
 #'   displayed as described in `?plotmath`.
 #' @param manual Boolean flag that indicates that the parameters are provided
