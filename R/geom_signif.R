@@ -10,12 +10,14 @@
 #' @param test.args additional arguments for the test method
 #' @param annotations character vector with alternative annotations, if not null
 #'   test is ignored
-#' @param map_signif_level Boolean value, if the p-value are directly written as
-#'   annotation or asterisks are used instead. Alternatively one can provide a
-#'   named numeric vector to create custom mappings from p-values to annotation:
-#'   For example: `c("***"=0.001, "**"=0.01, "*"=0.05)`.
-#'   Alternatively, one can provide a function that takes a numeric argument
-#'   (the p-value) and returns a string.
+#' @param map_signif_level With `FALSE` (the default), labels show p-values
+#'   and use an inequality for values below `.Machine$double.eps`. With `TRUE`,
+#'   labels show significance stars. A named numeric vector, such as
+#'   `c("***" = 0.001, "**" = 0.01, "*" = 0.05)`, defines custom thresholds.
+#'
+#'   A function receives the numeric p-value returned by the test and returns a
+#'   label. Use `function(p) sprintf("p = %.2g", p)` to format small p-values
+#'   in scientific notation.
 #' @param xmin,xmax numeric vector with the positions of the left and right
 #'   sides of the brackets, respectively
 #' @param y_position numeric vector with the y positions of the brackets
