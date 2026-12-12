@@ -349,6 +349,7 @@ StatSignif <- ggplot2::ggproto(
   "StatSignif",
   ggplot2::Stat,
   required_aes = c("x", "y", "group"),
+  optional_aes = c("annotations", "y_position", "xmin", "xmax", "map_signif_level", "tip_length"),
   extra_params = c("na.rm", "orientation"),
   setup_params = function(data, params) {
     # if(any(data$group == -1)|| any(data$group != data$x)){

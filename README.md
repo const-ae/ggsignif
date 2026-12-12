@@ -197,8 +197,6 @@ ggplot(diamonds, aes(x = cut, y = carat)) +
 
 <img src="man/figures/README-faceted_comparison-1.png" width="100%" />
 
-You can ignore the warning about the missing aesthetics.
-
 For further details, see:
 <https://const-ae.github.io/ggsignif/articles/intro.html>
 
