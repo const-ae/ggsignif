@@ -214,6 +214,9 @@ GeomSignif <- ggplot2::ggproto(
       }
     }
 
+    # Some graphics devices draw a fully collapsed bracket as a dot.
+    zero_length <- all(coords$x == coords$xend & coords$y == coords$yend)
+
     grid::gList(
       grid::textGrob(
         label = lab,
@@ -230,16 +233,20 @@ GeomSignif <- ggplot2::ggproto(
           lineheight = coords$lineheight
         )
       ),
-      grid::segmentsGrob(
-        coords$x, coords$y,
-        default.units = "native",
-        coords$xend, coords$yend,
-        gp = grid::gpar(
-          col = scales::alpha(coords$colour, coords$alpha),
-          lty = coords$linetype,
-          lwd = coords$size * ggplot2::.pt
+      if (isTRUE(zero_length)) {
+        grid::nullGrob()
+      } else {
+        grid::segmentsGrob(
+          coords$x, coords$y,
+          default.units = "native",
+          coords$xend, coords$yend,
+          gp = grid::gpar(
+            col = scales::alpha(coords$colour, coords$alpha),
+            lty = coords$linetype,
+            lwd = coords$size * ggplot2::.pt
+          )
         )
-      )
+      }
     )
   }
 )
