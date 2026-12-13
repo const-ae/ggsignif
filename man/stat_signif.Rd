@@ -191,6 +191,14 @@ defaults to 0.}
 \description{
 Create significance layer
 }
+\section{Axis limits}{
+
+Limits set with \code{\link[ggplot2:ylim]{ggplot2::ylim()}} or \code{\link[ggplot2:scale_y_continuous]{ggplot2::scale_y_continuous()}}
+remove out-of-range bracket coordinates by default.
+To zoom while preserving bracket coordinates, use
+\code{\link[ggplot2:coord_cartesian]{ggplot2::coord_cartesian()}} and set limits that include the full bracket.
+}
+
 \examples{
 \dontrun{
 library(ggplot2)

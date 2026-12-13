@@ -50,6 +50,12 @@
 #'
 #' @inheritParams ggplot2::layer
 #'
+#' @section Axis limits:
+#' Limits set with [ggplot2::ylim()] or [ggplot2::scale_y_continuous()]
+#' remove out-of-range bracket coordinates by default.
+#' To zoom while preserving bracket coordinates, use
+#' [ggplot2::coord_cartesian()] and set limits that include the full bracket.
+#'
 #' @examples
 #' \dontrun{
 #' library(ggplot2)
