@@ -439,6 +439,8 @@ StatSignif <- ggplot2::ggproto(
       y_position <- data[["y_position"]]
     }
 
+    y_position <- transform_y_position(y_position, scales$y)
+
     if ("xmax" %in% colnames(data)) {
       xmax <- data[["xmax"]]
     }

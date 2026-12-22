@@ -250,3 +250,79 @@ test_that("test method which return text work", {
     facet_wrap(~ as.factor(year), scale = "free")
   expect_equal(1, 1)
 })
+
+test_that("y_position respects transformed y scales", {
+  base_plot <- ggplot(mpg, aes(class, hwy)) +
+    geom_boxplot()
+
+  p_log_base <- base_plot + scale_y_log10()
+  p_log_signif <- p_log_base +
+    geom_signif(
+      annotations = c("First", "Second"),
+      y_position = c(30, 40),
+      xmin = c(4, 1),
+      xmax = c(5, 3)
+    )
+
+  b_log_base <- ggplot_build(p_log_base)
+  b_log_signif <- ggplot_build(p_log_signif)
+
+  expect_equal(
+    b_log_signif$layout$panel_params[[1]]$y.range,
+    b_log_base$layout$panel_params[[1]]$y.range
+  )
+  expect_equal(b_log_signif$data[[2]]$yend[1:2], log10(c(30, 40)))
+
+  p_log_comp <- p_log_base +
+    geom_signif(
+      comparisons = list(c("compact", "pickup"), c("subcompact", "suv")),
+      y_position = c(30, 40),
+      margin_top = 0
+    )
+  b_log_comp <- ggplot_build(p_log_comp)
+
+  expect_equal(
+    b_log_comp$layout$panel_params[[1]]$y.range,
+    b_log_base$layout$panel_params[[1]]$y.range
+  )
+  expect_equal(b_log_comp$data[[2]]$y[c(2, 5)], log10(c(30, 40)))
+
+  p_sqrt_base <- base_plot + scale_y_sqrt()
+  p_sqrt_signif <- p_sqrt_base +
+    geom_signif(
+      annotations = c("First", "Second"),
+      y_position = c(30, 40),
+      xmin = c(4, 1),
+      xmax = c(5, 3)
+    )
+
+  b_sqrt_base <- ggplot_build(p_sqrt_base)
+  b_sqrt_signif <- ggplot_build(p_sqrt_signif)
+
+  expect_equal(
+    b_sqrt_signif$layout$panel_params[[1]]$y.range,
+    b_sqrt_base$layout$panel_params[[1]]$y.range
+  )
+  expect_equal(b_sqrt_signif$data[[2]]$yend[1:2], sqrt(c(30, 40)))
+
+  p_horiz_base <- ggplot(mpg, aes(hwy, class)) +
+    geom_boxplot() +
+    scale_x_log10()
+  p_horiz_signif <- p_horiz_base +
+    geom_signif(
+      annotations = c("First", "Second"),
+      y_position = c(30, 40),
+      xmin = c(4, 1),
+      xmax = c(5, 3),
+      orientation = "y"
+    )
+
+  b_horiz_base <- ggplot_build(p_horiz_base)
+  b_horiz_signif <- ggplot_build(p_horiz_signif)
+
+  expect_equal(
+    b_horiz_signif$layout$panel_params[[1]]$x.range,
+    b_horiz_base$layout$panel_params[[1]]$x.range
+  )
+  expect_equal(b_horiz_signif$data[[2]]$xend[1:2], log10(c(30, 40)))
+})
