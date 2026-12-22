@@ -11,3 +11,13 @@ parse_safe <- function(text) {
   }
   out
 }
+
+#' Transform y_position values into the scale's transformed coordinate space
+#'
+#' @noRd
+transform_y_position <- function(y_position, y_scale) {
+  if (is.null(y_position) || is.null(y_scale)) {
+    return(y_position)
+  }
+  y_scale$transform(y_position)
+}
