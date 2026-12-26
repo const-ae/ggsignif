@@ -412,6 +412,19 @@ StatSignif <- ggplot2::ggproto(
     }
     return(params)
   },
+  compute_panel = function(self, data, scales, ...) {
+    args <- list(...)
+    # For parameter-based xmin/xmax brackets, compute once per panel from the
+    # first surviving group rather than matching complete_data$x/group.
+    if (is.null(args$comparisons) && !isTRUE(args$manual) && nrow(data) > 0L) {
+      data <- data[data$group == min(data$group), , drop = FALSE]
+    }
+    ggplot2::ggproto_parent(ggplot2::Stat, self)$compute_panel(
+      data = data,
+      scales = scales,
+      ...
+    )
+  },
   compute_group = function(data,
                            scales,
                            comparisons,
@@ -510,43 +523,40 @@ StatSignif <- ggplot2::ggproto(
 
       df <- do.call(rbind, result)
     } else {
-      if ((data$x[1] == min(complete_data$x) & data$group[1] == min(complete_data$group)) | manual) {
-        y_scale_range <- (scales$y$range$range[2] - scales$y$range$range[1])
+      y_scale_range <- (scales$y$range$range[2] - scales$y$range$range[1])
 
-        if (is.character(xmin)) {
-          xmin <- scales$x$map(xmin)
-        }
-
-        if (is.character(xmax)) {
-          xmax <- scales$x$map(xmax)
-        }
-
-        if ("expression" %in% class(annotations)) {
-          stop("annotations must be a character vector. To use plotmath set parse=TRUE.")
-        }
-
-        df <- data.frame(
-          x = c(xmin, xmin, xmax),
-          xend = c(xmin, xmax, xmax),
-          y = c(
-            y_position - y_scale_range * tip_length[seq_len(length(tip_length)) %% 2 == 1],
-            y_position,
-            y_position
-          ),
-          yend = c(
-            y_position,
-            y_position,
-            y_position - y_scale_range * tip_length[seq_len(length(tip_length)) %% 2 == 0]
-          ),
-          annotation = rep(annotations, times = 3), group = if (manual) {
-            rep(data$group, times = 3)
-          } else {
-            rep(seq_along(xmin), times = 3)
-          }
-        )
-      } else {
-        df <- NULL
+      if (is.character(xmin)) {
+        xmin <- scales$x$map(xmin)
       }
+
+      if (is.character(xmax)) {
+        xmax <- scales$x$map(xmax)
+      }
+
+      if ("expression" %in% class(annotations)) {
+        stop("annotations must be a character vector. To use plotmath set parse=TRUE.")
+      }
+
+      df <- data.frame(
+        x = c(xmin, xmin, xmax),
+        xend = c(xmin, xmax, xmax),
+        y = c(
+          y_position - y_scale_range * tip_length[seq_len(length(tip_length)) %% 2 == 1],
+          y_position,
+          y_position
+        ),
+        yend = c(
+          y_position,
+          y_position,
+          y_position - y_scale_range * tip_length[seq_len(length(tip_length)) %% 2 == 0]
+        ),
+        annotation = rep(annotations, times = 3),
+        group = if (manual) {
+          rep(data$group, times = 3)
+        } else {
+          rep(seq_along(xmin), times = 3)
+        }
+      )
     }
 
     if (!is.null(df)) {
