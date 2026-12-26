@@ -250,3 +250,61 @@ test_that("test method which return text work", {
     facet_wrap(~ as.factor(year), scale = "free")
   expect_equal(1, 1)
 })
+
+test_that("xmin/xmax brackets render when factor levels are reassigned", {
+  df <- aggregate(mpg ~ carb + am, mtcars, mean)
+
+  p_inline <- ggplot(
+    df,
+    aes(
+      x = factor(carb, levels = rev(unique(carb))),
+      y = mpg,
+      fill = am,
+      group = am
+    )
+  ) +
+    geom_col(position = position_dodge(preserve = "single")) +
+    geom_signif(
+      annotations = "p = 0.01",
+      y_position = 29,
+      xmin = 1.7,
+      xmax = 2.3,
+      tip_length = c(0.01, 0.01)
+    )
+
+  signif_inline <- ggplot_build(p_inline)$data[[2]]
+  expect_equal(nrow(signif_inline), 3)
+  expect_equal(signif_inline$x, c(1.7, 1.7, 2.3))
+  expect_equal(signif_inline$xend, c(1.7, 2.3, 2.3))
+  expect_equal(unique(signif_inline$annotation), "p = 0.01")
+
+  df$carb <- factor(df$carb, levels = rev(unique(df$carb)))
+  p_col <- ggplot(df, aes(x = carb, y = mpg, fill = am, group = am)) +
+    geom_col(position = position_dodge(preserve = "single")) +
+    geom_signif(
+      annotations = "p = 0.01",
+      y_position = 29,
+      xmin = 1.7,
+      xmax = 2.3,
+      tip_length = c(0.01, 0.01)
+    )
+
+  signif_col <- ggplot_build(p_col)$data[[2]]
+  expect_equal(nrow(signif_col), 3)
+  expect_equal(signif_col$x, c(1.7, 1.7, 2.3))
+  expect_equal(signif_col$xend, c(1.7, 2.3, 2.3))
+
+  df_facet <- data.frame(
+    f = c("A", "A", "B", "B"),
+    x = factor(c("x1", "x2", "x3", "x4")),
+    y = c(1, 2, 3, 4)
+  )
+  p_facet <- ggplot(df_facet, aes(x, y)) +
+    geom_col() +
+    facet_wrap(~f, scales = "free_x") +
+    geom_signif(annotations = "ns", y_position = 5, xmin = 1, xmax = 2)
+
+  signif_facet <- ggplot_build(p_facet)$data[[2]]
+  expect_equal(nrow(signif_facet), 6)
+  expect_equal(as.character(signif_facet$PANEL), c("1", "1", "1", "2", "2", "2"))
+})
